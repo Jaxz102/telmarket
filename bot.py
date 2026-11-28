@@ -15,6 +15,7 @@ import os
 import re
 import sys
 import time
+import urllib.parse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -185,6 +186,11 @@ def html_escape(s: str) -> str:
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+def website_url(company: str) -> str:
+    """DuckDuckGo 'I'm feeling ducky' link: redirects straight to the top result, i.e. the official site."""
+    return "https://duckduckgo.com/?q=" + urllib.parse.quote(f"\\{company} official website")
+
+
 def format_messages(items: list[dict]) -> list[tuple[str, list[dict]]]:
     """Return (message text, items in that message) pairs."""
     header = f"🟢 <b>Insider Purchases</b> — {len(items)} new\n\n"
@@ -194,7 +200,7 @@ def format_messages(items: list[dict]) -> list[tuple[str, list[dict]]]:
         if it["ticker"]:
             prefix += f"<b>{html_escape(it['ticker'])}</b> · "
         if it.get("company"):
-            prefix += f"{html_escape(it['company'])} · "
+            prefix += f"<a href=\"{website_url(it['company'])}\">{html_escape(it['company'])}</a> · "
         lines.append(f"• {prefix}<a href=\"{it['url']}\">{html_escape(it['title'])}</a>")
     messages, current, chunk = [], header, []
     for it, line in zip(items, lines):
